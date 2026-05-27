@@ -1,6 +1,7 @@
-﻿const path = require('node:path')
-const { app, BrowserWindow } = require('electron')
+const path = require('node:path')
+const { app, BrowserWindow, ipcMain, dialog } = require('electron')
 const { registerResourceDiagnosticsIpc } = require('./ipc/resourceDiagnosticsIpc')
+const { registerDbPathIpc } = require('./ipc/dbPathIpc')
 
 function createMainWindow() {
   const mainWindow = new BrowserWindow({
@@ -17,10 +18,17 @@ function createMainWindow() {
 }
 
 app.whenReady().then(() => {
-  registerResourceDiagnosticsIpc(require('electron').ipcMain, {
+  registerResourceDiagnosticsIpc(ipcMain, {
     isPackaged: app.isPackaged,
     processResourcesPath: process.resourcesPath,
     appPath: app.getAppPath(),
+    cwd: process.cwd()
+  })
+
+  registerDbPathIpc(ipcMain, {
+    dialog,
+    documentsPath: app.getPath('documents'),
+    userProfile: process.env.USERPROFILE,
     cwd: process.cwd()
   })
 
