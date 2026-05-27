@@ -1,0 +1,1 @@
+﻿Place wcdb_api.dll, WCDB.dll, SDL2.dll here for packaged diagnostics.

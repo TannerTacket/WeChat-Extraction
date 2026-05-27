@@ -1,0 +1,61 @@
+{
+  "name": "wechat-core-extraction",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal shell + resource diagnostics for WeChat Core Extraction",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "cmd /C \"set ELECTRON_RUN_AS_NODE=&& electron .\"",
+    "test": "node --test",
+    "build": "npm run pack",
+    "pack": "cmd /C \"set ELECTRON_RUN_AS_NODE=&& electron-builder --win dir --config.electronDist=node_modules/electron/dist\"",
+    "dist": "cmd /C \"set ELECTRON_RUN_AS_NODE=&& electron-builder --win dir --config.electronDist=node_modules/electron/dist\"",
+    "verify:pack": "node scripts/verify-build-gate.js"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.wechat.core.extraction",
+    "productName": "WeChat-Core-Extraction",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "extraFiles": [
+        {
+          "from": "resources/runtime/win32",
+          "to": ".",
+          "filter": [
+            "msvcp140.dll",
+            "vcruntime140.dll"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeChat Core Extraction - Stage A</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 24px; background: #f5f7fa; color: #1f2937; }
+    .card { max-width: 860px; margin: 0 auto; padding: 24px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+    h1 { margin-top: 0; font-size: 24px; }
+    p { color: #4b5563; }
+    button { padding: 10px 16px; border: 1px solid #16a34a; border-radius: 8px; background: #22c55e; color: #fff; cursor: pointer; }
+    pre { margin-top: 16px; padding: 12px; background: #111827; color: #e5e7eb; border-radius: 8px; overflow-x: auto; min-height: 140px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Stage A - Minimal Shell</h1>
+    <p>仅执行资源自检与最小 IPC，不接真实微信、不取 key、不读数据库。</p>
+    <button id="checkBtn" type="button">检查资源</button>
+    <pre id="output">点击“检查资源”查看结果</pre>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+node_modules/
+release/
+dist/
+.agent/
+.npm-cache/
+.env
+*.log
+
+# Electron / build cache
+out/
+build/
+.cache/
+
+# local runtime / sensitive outputs
+exports/
+*.db
+*.sqlite
+*.sqlite3
+*.key
+
+# WeChat local data - never commit
+xwechat_files/
+db_storage/
