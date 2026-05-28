@@ -33,8 +33,6 @@ const exportFileNamingModeOptions: Array<{ value: configService.ExportFileNaming
   { value: 'date-range', label: '时间范围模式', desc: '示例：私聊_张三_20250101-20250331（推荐）' }
 ]
 
-const exportConcurrencyOptions = [1, 2, 3, 4, 5, 6] as const
-
 const getOptionLabel = (options: ReadonlyArray<{ value: string; label: string }>, value: string) => {
   return options.find((option) => option.value === value)?.label ?? value
 }
@@ -60,19 +58,17 @@ export function ExportDefaultsSettingsForm({
     files: true
   })
   const [exportDefaultVoiceAsText, setExportDefaultVoiceAsText] = useState(false)
-  const [exportDefaultConcurrency, setExportDefaultConcurrency] = useState(2)
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const [savedFormat, savedAvatars, savedDateRange, savedFileNamingMode, savedMedia, savedVoiceAsText, savedConcurrency] = await Promise.all([
+      const [savedFormat, savedAvatars, savedDateRange, savedFileNamingMode, savedMedia, savedVoiceAsText] = await Promise.all([
         configService.getExportDefaultFormat(),
         configService.getExportDefaultAvatars(),
         configService.getExportDefaultDateRange(),
         configService.getExportDefaultFileNamingMode(),
         configService.getExportDefaultMedia(),
-        configService.getExportDefaultVoiceAsText(),
-        configService.getExportDefaultConcurrency()
+        configService.getExportDefaultVoiceAsText()
       ])
 
       if (cancelled) return
@@ -93,7 +89,6 @@ export function ExportDefaultsSettingsForm({
         files: true
       })
       setExportDefaultVoiceAsText(savedVoiceAsText ?? false)
-      setExportDefaultConcurrency(savedConcurrency ?? 2)
     })()
 
     return () => {
@@ -122,33 +117,6 @@ export function ExportDefaultsSettingsForm({
 
   return (
     <div className={`export-defaults-settings-form ${layout === 'split' ? 'layout-split' : 'layout-stacked'}`}>
-      <div className="form-group">
-        <div className="form-copy">
-          <label>导出并发数</label>
-          <span className="form-hint">导出多个会话时的最大并发（1~6）</span>
-        </div>
-        <div className="form-control">
-          <div className="concurrency-inline-options" role="radiogroup" aria-label="导出并发数">
-            {exportConcurrencyOptions.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className={`concurrency-option ${exportDefaultConcurrency === option ? 'active' : ''}`}
-                aria-pressed={exportDefaultConcurrency === option}
-                onClick={async () => {
-                  setExportDefaultConcurrency(option)
-                  await configService.setExportDefaultConcurrency(option)
-                  onDefaultsChanged?.({ concurrency: option })
-                  notify(`已将导出并发数设为 ${option}`, true)
-                }}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
       <div className="form-group format-setting-group">
         <div className="form-copy">
           <label>聊天消息默认导出格式</label>
@@ -266,87 +234,6 @@ export function ExportDefaultsSettingsForm({
                 ))}
               </div>
             )}
-          </div>
-        </div>
-      </div>
-
-      <div className="form-group media-setting-group">
-        <div className="form-copy">
-          <label>默认导出媒体内容</label>
-          <span className="form-hint">控制图片、视频、语音、表情包、文件的默认导出开关</span>
-        </div>
-        <div className="form-control">
-          <div className="media-default-grid">
-            <label>
-              <input
-                type="checkbox"
-                checked={exportDefaultMedia.images}
-                onChange={async (e) => {
-                  const next = { ...exportDefaultMedia, images: e.target.checked }
-                  setExportDefaultMedia(next)
-                  await configService.setExportDefaultMedia(next)
-                  onDefaultsChanged?.({ media: next })
-                  notify(`已${e.target.checked ? '开启' : '关闭'}默认导出图片`, true)
-                }}
-              />
-              图片
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={exportDefaultMedia.voices}
-                onChange={async (e) => {
-                  const next = { ...exportDefaultMedia, voices: e.target.checked }
-                  setExportDefaultMedia(next)
-                  await configService.setExportDefaultMedia(next)
-                  onDefaultsChanged?.({ media: next })
-                  notify(`已${e.target.checked ? '开启' : '关闭'}默认导出语音`, true)
-                }}
-              />
-              语音
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={exportDefaultMedia.videos}
-                onChange={async (e) => {
-                  const next = { ...exportDefaultMedia, videos: e.target.checked }
-                  setExportDefaultMedia(next)
-                  await configService.setExportDefaultMedia(next)
-                  onDefaultsChanged?.({ media: next })
-                  notify(`已${e.target.checked ? '开启' : '关闭'}默认导出视频`, true)
-                }}
-              />
-              视频
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={exportDefaultMedia.emojis}
-                onChange={async (e) => {
-                  const next = { ...exportDefaultMedia, emojis: e.target.checked }
-                  setExportDefaultMedia(next)
-                  await configService.setExportDefaultMedia(next)
-                  onDefaultsChanged?.({ media: next })
-                  notify(`已${e.target.checked ? '开启' : '关闭'}默认导出表情包`, true)
-                }}
-              />
-              表情包
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={exportDefaultMedia.files}
-                onChange={async (e) => {
-                  const next = { ...exportDefaultMedia, files: e.target.checked }
-                  setExportDefaultMedia(next)
-                  await configService.setExportDefaultMedia(next)
-                  onDefaultsChanged?.({ media: next })
-                  notify(`已${e.target.checked ? '开启' : '关闭'}默认导出文件`, true)
-                }}
-              />
-              文件
-            </label>
           </div>
         </div>
       </div>
