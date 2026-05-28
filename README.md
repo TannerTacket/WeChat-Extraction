@@ -1,231 +1,103 @@
-# WeFlow
+﻿# WeFlow MVP TXT Export Fork
 
-WeFlow 是一个**完全本地**的微信**实时**聊天记录查看、分析与导出工具。它可以实时获取你的微信聊天记录并将其导出，还可以根据你的聊天记录为你生成独一无二的分析报告。
+这是一个基于官方 WeFlow 可用源码做 subtractive fork 的 Windows 本地桌面工具。当前目标很窄：读取本机微信单聊聊天记录，并导出为 UTF-8 TXT 文件。
 
----
+当前版本不是完整 WeFlow 重构，也不追求保留官方 WeFlow 的全部功能。现阶段优先保证官方可用的本地 key 获取、WCDB 初始化、数据库读取和 TXT 导出链路稳定可用。
 
-**WeFlow** is a fully local tool for viewing, analyzing, and exporting WeChat chat history in real time. It generates unique analysis reports based on your chat history.
+## MVP 支持范围
 
-<p align="center">
-  <img src="app.jpg" alt="WeFlow 应用预览" width="90%">
-</p>
+当前 MVP 支持：
 
-<p align="center">
-  <a href="https://github.com/hicccc77/WeFlow/stargazers"><img src="https://img.shields.io/github/stars/hicccc77/WeFlow?style=flat&label=Stars&labelColor=1F2937&color=2563EB" alt="Stargazers"></a>
-  <a href="https://github.com/hicccc77/WeFlow/network/members"><img src="https://img.shields.io/github/forks/hicccc77/WeFlow?style=flat&label=Forks&labelColor=1F2937&color=7C3AED" alt="Forks"></a>
-  <a href="https://github.com/hicccc77/WeFlow/issues"><img src="https://img.shields.io/github/issues/hicccc77/WeFlow?style=flat&label=Issues&labelColor=1F2937&color=D97706" alt="Issues"></a>
-  <a href="https://github.com/hicccc77/WeFlow/releases"><img src="https://img.shields.io/github/downloads/hicccc77/WeFlow/total?style=flat&label=Downloads&labelColor=1F2937&color=059669" alt="Downloads"></a>
-  <br><br>
-  <a href="https://t.me/weflow_cc"><img src="https://img.shields.io/badge/Telegram-频道-1D9BF0?style=flat&logo=telegram&logoColor=white&labelColor=1F2937&color=1D9BF0" alt="Telegram Channel" style="height: 22px; vertical-align: middle;"></a>
-  <a href="https://www.star-history.com/hicccc77/weflow"><img src="https://api.star-history.com/badge?repo=hicccc77/WeFlow&theme=dark" alt="Star History Rank" style="height: 32px; vertical-align: middle;"></a>
-</p>
+- 本地读取微信聊天记录。
+- 在导出页选择单聊会话。
+- 选择导出目录。
+- 可选导出时间范围。
+- 导出 UTF-8 TXT。
+- 显示必要的任务进度和错误提示。
 
-> [!TIP]
-> 如果导出聊天记录后，想深入分析聊天内容可以试试 [ChatLab](https://chatlab.fun/)
-> 
-> If you want to analyze your exported chat content in depth, try [ChatLab](https://chatlab.fun/)
+## 当前不做
 
-> [!NOTE]
-> 仅支持微信 **4.0 及以上**版本，确保你的微信版本符合要求
-> 
-> Only supports WeChat **version 4.0 and above**. Please ensure your WeChat version meets the requirements.
+当前版本明确不做以下功能：
 
-## 主要功能
+- 云同步。
+- HTTP API。
+- 年度报告。
+- 朋友圈。
+- 聊天分析/画像。
+- 群聊分析。
+- 多格式导出。
+- Excel / HTML / JSON / CSV / PGSQL / ChatLab 导出。
+- 媒体高级导出。
+- 多会话批量导出。
+- 登录账号系统。
+- 完整 WeFlow 重构。
 
-- 本地实时查看聊天记录
-- 朋友圈图片、视频、**实况**的预览和解密
-- 统计分析与群聊画像
-- 年度报告与可视化概览
-- 导出聊天记录为 HTML 等格式
-- HTTP API 接口（供开发者集成）
-- 查看完整能力清单：[详细功能](#详细功能清单)
+## 安全说明
 
----
+- 不打印数据库 key。
+- 不保存数据库 key。
+- 不上传数据库 key。
+- key 只在本地内存态短期使用。
+- 不主动结束微信进程。
+- 所有读取与导出流程都应在本机完成。
 
-**Key Features**
+## 使用说明
 
-- View chat history locally in real-time
-- Preview and decrypt Moments photos, videos, and **Live Photos**
-- Statistical analysis and group chat insights
-- Annual reports and visual overviews
-- Export chat history to HTML and other formats
-- HTTP API (for developer integration)
-- View complete feature list: [Detailed Features](#详细功能清单)
-
-## 支持平台与设备
-
-| 平台 | 设备/架构 | 安装包 |
-|------|----------|--------|
-| Windows | Windows10+、x64（amd64） | `.exe` |
-| macOS | Apple Silicon（M 系列，arm64） | `.dmg` |
-| Linux | x64 设备（amd64） | `.AppImage`、`.tar.gz` |
-
----
-
-**Supported Platforms & Devices**
-
-| Platform | Device/Architecture | Package |
-|----------|---------------------|---------|
-| Windows | Windows 10+, x64 (amd64) | `.exe` |
-| macOS | Apple Silicon (M series, arm64) | `.dmg` |
-| Linux | x64 devices (amd64) | `.AppImage`, `.tar.gz` |
-
-## 快速开始
-
-若你只想使用成品版本，可前往 [Releases](https://github.com/hicccc77/WeFlow/releases) 下载并安装。
-
-> ArchLinux 用户可以选择 `yay -S weflow` 快速安装
-
----
-
-**Quick Start**
-
-If you just want to use the pre-compiled application, go to [Releases](https://github.com/hicccc77/WeFlow/releases) to download and install.
-
-> ArchLinux users can quickly install with `yay -S weflow`
-
-## 详细功能清单
-
-当前版本已支持以下能力：
-
-| 功能模块 | 说明 |
-|---------|------|
-| **聊天** | 解密聊天中的图片、视频、实况（仅支持谷歌协议拍摄的实况）；支持**修改**、删除**本地**消息；实时刷新最新消息，无需生成解密中间数据库 |
-| **消息防撤回** | 防止其他人发送的消息被撤回 |
-| **实时弹窗通知** | 新消息到达时提供桌面弹窗提醒，便于及时查看重要会话，提供黑白名单功能 |
-| **私聊分析** | 统计好友间消息数量；分析消息类型与发送比例；查看消息时段分布等 |
-| **群聊分析** | 查看群成员详细信息；分析群内发言排行、活跃时段和媒体内容 |
-| **年度报告** | 生成按年统计的年度报告，或跨年度的长期历史报告 |
-| **双人报告** | 选择指定好友，基于双方聊天记录生成专属分析报告 |
-| **消息导出** | 将微信聊天记录导出为多种格式：JSON、HTML、TXT、Excel、CSV、PGSQL、ChatLab专属格式等 |
-| **朋友圈** | 解密朋友圈图片、视频、实况；导出朋友圈内容；拦截朋友圈的删除与隐藏操作；突破时间访问限制 |
-| **联系人** | 导出微信好友、群聊、公众号信息；尝试找回曾经的好友（功能尚不完善） |
-| **HTTP API 映射** | 将本地消息能力映射为 HTTP API，便于对接外部系统、自动化脚本与二次开发 |
-
----
-
-**Detailed Feature List**
-
-The current version supports the following capabilities:
-
-| Feature Module | Description |
-|----------------|-------------|
-| **Chat** | Decrypt images, videos, and Live Photos in chats (only supports Live Photos captured with Google protocol); supports **modifying** and deleting **local** messages; real-time refresh of latest messages without generating decrypted intermediate databases |
-| **Anti-Recall** | Prevent messages sent by others from being recalled |
-| **Real-time Notifications** | Desktop popup notifications when new messages arrive, convenient for timely viewing of important conversations, with blacklist/whitelist functionality |
-| **Private Chat Analysis** | Statistics on message counts between friends; analysis of message types and sending ratios; view message time distribution, etc. |
-| **Group Chat Analysis** | View detailed group member information; analyze group activity rankings, active periods, and media content |
-| **Annual Report** | Generate annual reports by year, or long-term historical reports across years |
-| **Duo Report** | Select a specific friend and generate an exclusive analysis report based on your mutual chat history |
-| **Message Export** | Export WeChat chat history to multiple formats: JSON, HTML, TXT, Excel, CSV, PGSQL, ChatLab proprietary format, etc. |
-| **Moments** | Decrypt Moments photos, videos, and Live Photos; export Moments content; intercept deletion and hiding operations in Moments; bypass time-based access restrictions |
-| **Contacts** | Export WeChat friends, group chats, and official account information; attempt to recover deleted friends (work in progress) |
-| **HTTP API** | Map local message capabilities to HTTP API for easy integration with external systems, automation scripts, and secondary development |
-
-## HTTP API
-
-> [!WARNING]
-> 此功能目前处于早期阶段，接口可能会有变动，请等待后续更新完善。
-
-WeFlow 提供本地 HTTP API 服务，支持通过接口查询消息数据，可用于与其他工具集成或二次开发。
-
-- **启用方式**：设置 → API 服务 → 启动服务
-- **默认端口**：5031
-- **访问地址**：`http://127.0.0.1:5031`
-- **支持格式**：原始 JSON 或 [ChatLab](https://chatlab.fun/) 标准格式
-
-完整接口文档：[点击查看](docs/HTTP-API.md)
-
----
-
-> [!WARNING]
-> This feature is currently in its early stages, and the interface may change. Stay tuned for future updates.
-
-WeFlow provides a local HTTP API service that supports querying message data through interfaces, which can be used for integration with other tools or secondary development.
-
-- **Enable Method**: Settings → API Service → Start Service
-- **Default Port**: 5031
-- **Access Address**: `http://127.0.0.1:5031`
-- **Supported Formats**: Raw JSON or [ChatLab](https://chatlab.fun/) standard format
-
-Complete API documentation: [Click to view](docs/HTTP-API.md)
-
-## 面向开发者
-
-如果你想从源码构建或为项目贡献代码，请遵循以下步骤：
+推荐先使用 portable 版本进行验证：
 
 ```bash
-# 1. 克隆项目到本地
-git clone https://github.com/hicccc77/WeFlow.git
-cd WeFlow
-
-# 2. 安装项目依赖
-npm install
-
-# 3. 运行应用（开发模式）
-npm run dev
+release/win-unpacked/WeFlow.exe
 ```
 
----
-
-**For Developers**
-
-If you want to build from source or contribute code to the project, please follow these steps:
+也可以使用 NSIS 安装包：
 
 ```bash
-# 1. Clone the project locally
-git clone https://github.com/hicccc77/WeFlow.git
-cd WeFlow
-
-# 2. Install project dependencies
-npm install
-
-# 3. Run the application (development mode)
-npm run dev
+release/WeFlow-4.3.0-Setup.exe
 ```
 
-## 致谢
+基本使用流程：
 
-- [密语 CipherTalk](https://github.com/ILoveBingLu/miyu) 为本项目提供了基础框架
-- [WeChat-Channels-Video-File-Decryption](https://github.com/Evil0ctal/WeChat-Channels-Video-File-Decryption) 提供了视频解密相关的技术参考
+1. 启动应用。
+2. 打开导出页。
+3. 选择一个单聊会话。
+4. 选择导出目录。
+5. 可选设置时间范围。
+6. 点击导出。
+7. 在导出目录检查生成的 TXT 文件。
 
----
+## 开发说明
 
-**Acknowledgments**
+```bash
+npm install
+npm run typecheck
+npm run dev
+npm run build
+```
 
-- [CipherTalk](https://github.com/ILoveBingLu/miyu) provided the basic framework for this project
-- [WeChat-Channels-Video-File-Decryption](https://github.com/Evil0ctal/WeChat-Channels-Video-File-Decryption) provided technical references for video decryption
+说明：
 
-## 支持我们
+- `npm run typecheck` 用于 TypeScript 门禁。
+- `npm run dev` 用于开发模式启动。
+- `npm run build` 用于生成 `release/win-unpacked` 和安装包产物。
 
-如果 WeFlow 确实帮到了你，可以考虑请我们喝杯咖啡：
+## 已知限制
 
-> TRC20 **Address:** `TZCtAw8CaeARWZBfvjidCnTcfnAtf6nvS6`
+- 当前应用名、EXE 名和安装包名仍可能保留 `WeFlow`。
+- 当前重点是最小 TXT 导出，不保证旧 WeFlow 的全部功能可见或可用。
+- 当前仅以 Windows 本地桌面使用为目标。
+- Windows 打包如遇 `winCodeSign` 下载或符号链接权限问题，建议使用管理员终端或启用 Windows 开发者模式后重试。
+- 如果安装包尚未生成，可先使用 `release/win-unpacked/WeFlow.exe` 做 portable 验证。
 
----
-
-**Support Us**
-
-If WeFlow has truly helped you, consider buying us a coffee:
-
-> TRC20 **Address:** `TZCtAw8CaeARWZBfvjidCnTcfnAtf6nvS6`
-
-## Star History
-
-<a href="https://www.star-history.com/#hicccc77/WeFlow&type=date&legend=top-left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=hicccc77/WeFlow&type=date&theme=dark&legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=hicccc77/WeFlow&type=date&legend=top-left" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=hicccc77/WeFlow&type=date&legend=top-left" />
-  </picture>
-</a>
-
-<div align="center">
-
----
-
-**请负责任地使用本工具，遵守相关法律法规**
-
-**Please use this tool responsibly and comply with relevant laws and regulations**
-
-</div>
+## Smoke Test 清单
+1. 应用可以启动。
+2. 导出页可以显示单聊会话列表。
+3. 聊天记录数量显示正常。
+4. 可以选择导出目录。
+5. 可以选择或跳过时间范围。
+6. 单会话可以导出为 UTF-8 TXT。
+7. TXT 内容正常可读。
+8. 导出目录不生成额外媒体文件。
+9. 任务中心进度和错误提示正常。
+10. 无新增 key / WCDB / native 报错。
+11. `release/win-unpacked/WeFlow.exe` portable 版本可运行。
+12. `release/WeFlow-4.3.0-Setup.exe` 安装包可安装、启动和卸载。
