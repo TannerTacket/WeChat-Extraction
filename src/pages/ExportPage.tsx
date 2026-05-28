@@ -277,15 +277,7 @@ const getContentTypeLabel = (type: ContentType): string => {
 }
 
 const formatOptions: Array<{ value: TextExportFormat; label: string; desc: string }> = [
-  { value: 'chatlab', label: 'ChatLab', desc: '标准格式，支持其他软件导入' },
-  { value: 'chatlab-jsonl', label: 'ChatLab JSONL', desc: '流式格式，适合大量消息' },
-  { value: 'json', label: 'JSON', desc: '详细格式，包含完整消息信息' },
-  { value: 'arkme-json', label: 'Arkme JSON', desc: '紧凑 JSON，支持 sender 去重与关系统计' },
-  { value: 'html', label: 'HTML', desc: '网页格式，可直接浏览' },
-  { value: 'txt', label: 'TXT', desc: '纯文本，通用格式' },
-  { value: 'excel', label: 'Excel', desc: '电子表格，适合统计分析' },
-  { value: 'weclone', label: 'WeClone CSV', desc: 'WeClone 兼容字段格式（CSV）' },
-  { value: 'sql', label: 'PostgreSQL', desc: '数据库脚本，便于导入到数据库' }
+  { value: 'txt', label: 'TXT', desc: '纯文本，通用格式' }
 ]
 
 const displayNameOptions: Array<{ value: DisplayNamePreference; label: string; desc: string }> = [
@@ -2298,7 +2290,7 @@ function ExportPage() {
   const [exportDefaultConcurrency, setExportDefaultConcurrency] = useState(2)
 
   const [options, setOptions] = useState<ExportOptions>({
-    format: 'json',
+    format: 'txt',
     dateRange: {
       start: new Date(new Date().setHours(0, 0, 0, 0)),
       end: new Date()
@@ -3070,7 +3062,7 @@ function ExportPage() {
       setLastExportByContent(savedContentMap)
       setExportRecordsBySession(savedSessionRecordMap)
       setLastSnsExportPostCount(savedSnsPostCount)
-      setExportDefaultFormat((savedFormat as TextExportFormat) || 'excel')
+      setExportDefaultFormat((savedFormat as TextExportFormat) || 'txt')
       setExportDefaultAvatars(savedAvatars ?? true)
       setExportDefaultMedia(savedMedia ?? {
         images: true,
@@ -3102,7 +3094,7 @@ function ExportPage() {
       const txtColumns = savedTxtColumns && savedTxtColumns.length > 0 ? savedTxtColumns : defaultTxtColumns
       setOptions(prev => ({
         ...prev,
-        format: ((savedFormat as TextExportFormat) || 'excel'),
+        format: ((savedFormat as TextExportFormat) || 'txt'),
         exportAvatars: savedAvatars ?? true,
         exportMedia: Boolean(
           (savedMedia?.images ?? prev.exportImages) ||
