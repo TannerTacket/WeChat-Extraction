@@ -6287,33 +6287,6 @@ function ExportPage() {
     })
   }
 
-  const openContentExport = (contentType: ContentType) => {
-    const orderedRows = orderSessionsForExport(sessions)
-    if (orderedRows.length === 0) {
-      window.alert('当前会话列表暂无可导出的消息（总消息数为 0）')
-      return
-    }
-    const ids = orderedRows.map((session) => session.username)
-    const names = orderedRows.map((session) => session.displayName || session.username)
-
-    openExportDialog({
-      scope: 'content',
-      contentType,
-      sessionIds: ids,
-      sessionNames: names,
-      title: `${contentTypeLabels[contentType]}批量导出`
-    })
-  }
-
-  const openSnsExport = () => {
-    openExportDialog({
-      scope: 'sns',
-      sessionIds: [],
-      sessionNames: ['全部朋友圈动态'],
-      title: '朋友圈批量导出'
-    })
-  }
-
   const runningSessionIds = useMemo(() => {
     const set = new Set<string>()
     for (const task of tasks) {
@@ -6567,61 +6540,6 @@ function ExportPage() {
     })
     return unsubscribe
   }, [])
-
-  const runningCardTypes = useMemo(() => {
-    const set = new Set<ContentCardType>()
-    for (const task of tasks) {
-      if (!isExportTaskActiveStatus(task.status)) continue
-      if (task.payload.scope === 'sns') {
-        set.add('sns')
-        continue
-      }
-      if (task.payload.scope === 'content' && task.payload.contentType) {
-        set.add(task.payload.contentType)
-      }
-    }
-    return set
-  }, [tasks])
-
-  const contentCards = useMemo(() => {
-    const scopeSessions = sessions.filter(isContentScopeSession)
-    const snsExportedCount = Math.min(lastSnsExportPostCount, snsStats.totalPosts)
-
-    const sessionCards = [
-      { type: 'text' as ContentType, icon: MessageSquareText },
-      { type: 'voice' as ContentType, icon: Mic },
-      { type: 'image' as ContentType, icon: ImageIcon },
-      { type: 'video' as ContentType, icon: Video },
-      { type: 'emoji' as ContentType, icon: WandSparkles }
-    ].map(item => {
-      let exported = 0
-      for (const session of scopeSessions) {
-        if (lastExportByContent[`${session.username}::${item.type}`]) {
-          exported += 1
-        }
-      }
-
-      return {
-        ...item,
-        label: contentTypeLabels[item.type],
-        stats: [
-          { label: '已导出', value: exported, unit: '个对话' }
-        ]
-      }
-    })
-
-    const snsCard = {
-      type: 'sns' as ContentCardType,
-      icon: Aperture,
-      label: '朋友圈',
-      headerCount: snsStats.totalPosts,
-      stats: [
-        { label: '已导出', value: snsExportedCount, unit: '条' }
-      ]
-    }
-
-    return [...sessionCards, snsCard]
-  }, [sessions, lastExportByContent, snsStats, lastSnsExportPostCount])
 
   const activeTabLabel = useMemo(() => {
     if (activeTab === 'private') return '私聊'
@@ -9260,79 +9178,6 @@ function ExportPage() {
         </div>,
         document.body
       )}
-
-      <div className="export-section-title-row">
-        <h3 className="export-section-title">按类型批量导出</h3>
-        <SectionInfoTooltip
-          label="按类型批量导出"
-          heading="按类型批量导出说明"
-          messages={[
-            '按数据类型统一导出，适合横向汇总同类内容，比如集中导出图片、语音或视频。',
-            '发起前可先设置导出时间范围和格式，能减少无关数据，导出结果更聚焦。',
-            '每个类型卡片中展示到已导出会话数，统计范围会涵盖下方按会话导出。'
-          ]}
-        />
-      </div>
-      <div className="content-card-grid">
-        {contentCards.map(card => {
-          const Icon = card.icon
-          const isCardStatsLoading = card.type === 'sns'
-            ? isSnsCardStatsLoading
-            : false
-          const isCardRunning = runningCardTypes.has(card.type)
-          const isPrimaryCard = card.type === 'text'
-          return (
-            <div key={card.type} className="content-card">
-              <div className="card-header">
-                <div className="card-title"><Icon size={16} /> {card.label}</div>
-                {card.type === 'sns' && (
-                  <div className="card-title-meta">
-                    {isCardStatsLoading ? (
-                      <span className="count-loading">
-                        统计中<span className="animated-ellipsis" aria-hidden="true">...</span>
-                      </span>
-                    ) : `${card.headerCount.toLocaleString()} 条`}
-                  </div>
-                )}
-              </div>
-              <div className="card-stats">
-                {card.stats.map((stat) => (
-                  <div key={stat.label} className="stat-item">
-                    <span>{stat.label}</span>
-                    <strong>
-                      {isCardStatsLoading ? (
-                        <span className="count-loading">
-                          统计中<span className="animated-ellipsis" aria-hidden="true">...</span>
-                        </span>
-                      ) : `${stat.value.toLocaleString()} ${stat.unit}`}
-                    </strong>
-                  </div>
-                ))}
-              </div>
-              {!isAutomationCreateMode && (
-                <button
-                  className={`card-export-btn ${isPrimaryCard ? 'primary' : 'secondary'} ${isCardRunning ? 'running' : ''}`}
-                  disabled={isCardRunning}
-                  onClick={() => {
-                    if (card.type === 'sns') {
-                      openSnsExport()
-                      return
-                    }
-                    openContentExport(card.type)
-                  }}
-                >
-                  {isCardRunning ? (
-                    <>
-                      <span>批量导出中</span>
-                      <Loader2 size={14} className="spin" />
-                    </>
-                  ) : '批量导出'}
-                </button>
-              )}
-            </div>
-          )
-        })}
-      </div>
 
       <div className="export-section-title-row">
         <h3 className="export-section-title">按会话导出</h3>
