@@ -8665,16 +8665,6 @@ function ExportPage() {
               <button
                 className="more-export-settings-btn"
                 type="button"
-                onClick={() => {
-                  setIsAutomationCreateMode(false)
-                  setIsAutomationModalOpen(true)
-                }}
-              >
-                自动化导出
-              </button>
-              <button
-                className="more-export-settings-btn"
-                type="button"
                 onClick={() => setIsExportDefaultsModalOpen(true)}
               >
                 更多导出设置
@@ -9320,14 +9310,6 @@ function ExportPage() {
                                 onClick={clearSelection}
                               >
                                 清空
-                              </button>
-                              <button
-                                className="selection-export-btn"
-                                type="button"
-                                onClick={isAutomationCreateMode ? openAutomationExportConfigDialog : openBatchExport}
-                              >
-                                <span>{isAutomationCreateMode ? '加入任务' : '批量导出'}</span>
-                                <span className="selection-export-count">{selectedCount}</span>
                               </button>
                             </>
                           )}
