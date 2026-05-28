@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Home, MessageSquare, Settings, Download, UserCircle, Lock, LockOpen, ChevronUp, FolderClosed, Users } from 'lucide-react'
+import { Home, MessageSquare, Settings, Download, UserCircle, Lock, LockOpen, ChevronUp, Users } from 'lucide-react'
 import { useAppStore } from '../stores/appStore'
 import * as configService from '../services/config'
 import { onExportSessionStatus, requestExportSessionStatus } from '../services/exportBridge'
@@ -342,16 +342,6 @@ function Sidebar({ collapsed }: SidebarProps) {
           >
             <span className="nav-icon"><UserCircle size={20} /></span>
             <span className="nav-label">通讯录</span>
-          </NavLink>
-
-          {/* 资源浏览 */}
-          <NavLink
-            to="/resources"
-            className={`nav-item ${isActive('/resources') ? 'active' : ''}`}
-            title={collapsed ? '资源浏览' : undefined}
-          >
-            <span className="nav-icon"><FolderClosed size={20} /></span>
-            <span className="nav-label">资源浏览</span>
           </NavLink>
 
           {/* 导出 */}
