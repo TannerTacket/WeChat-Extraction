@@ -28,23 +28,6 @@ interface ExportDefaultsSettingsFormProps {
   layout?: 'stacked' | 'split'
 }
 
-const exportFormatOptions = [
-  { value: 'excel', label: 'Excel', desc: '电子表格，适合统计分析' },
-  { value: 'json', label: 'JSON', desc: '详细格式，包含完整消息信息' },
-  { value: 'html', label: 'HTML', desc: '网页格式，可直接浏览' },
-  { value: 'txt', label: 'TXT', desc: '纯文本，通用格式' },
-  { value: 'arkme-json', label: 'Arkme JSON', desc: '紧凑 JSON，支持 sender 去重与关系统计' },
-  { value: 'chatlab', label: 'ChatLab', desc: '标准格式，支持其他软件导入' },
-  { value: 'chatlab-jsonl', label: 'ChatLab JSONL', desc: '流式格式，适合大量消息' },
-  { value: 'weclone', label: 'WeClone CSV', desc: 'WeClone 兼容字段格式（CSV）' },
-  { value: 'sql', label: 'PostgreSQL', desc: '数据库脚本，便于导入到数据库' }
-] as const
-
-const exportExcelColumnOptions = [
-  { value: 'compact', label: '精简列', desc: '序号、时间、发送者身份、消息类型、内容' },
-  { value: 'full', label: '完整列', desc: '含发送者昵称/微信ID/备注' }
-] as const
-
 const exportFileNamingModeOptions: Array<{ value: configService.ExportFileNamingMode; label: string; desc: string }> = [
   { value: 'classic', label: '简洁模式', desc: '示例：私聊_张三（兼容旧版）' },
   { value: 'date-range', label: '时间范围模式', desc: '示例：私聊_张三_20250101-20250331（推荐）' }
@@ -61,13 +44,11 @@ export function ExportDefaultsSettingsForm({
   onDefaultsChanged,
   layout = 'stacked'
 }: ExportDefaultsSettingsFormProps) {
-  const [showExportExcelColumnsSelect, setShowExportExcelColumnsSelect] = useState(false)
   const [showExportFileNamingModeSelect, setShowExportFileNamingModeSelect] = useState(false)
   const [isExportDateRangeDialogOpen, setIsExportDateRangeDialogOpen] = useState(false)
-  const exportExcelColumnsDropdownRef = useRef<HTMLDivElement>(null)
   const exportFileNamingModeDropdownRef = useRef<HTMLDivElement>(null)
 
-  const [exportDefaultFormat, setExportDefaultFormat] = useState('excel')
+  const [exportDefaultFormat, setExportDefaultFormat] = useState('txt')
   const [exportDefaultAvatars, setExportDefaultAvatars] = useState(true)
   const [exportDefaultDateRange, setExportDefaultDateRange] = useState<ExportDateRangeSelection>(() => createDefaultExportDateRangeSelection())
   const [exportDefaultFileNamingMode, setExportDefaultFileNamingMode] = useState<configService.ExportFileNamingMode>('classic')
@@ -79,26 +60,28 @@ export function ExportDefaultsSettingsForm({
     files: true
   })
   const [exportDefaultVoiceAsText, setExportDefaultVoiceAsText] = useState(false)
-  const [exportDefaultExcelCompactColumns, setExportDefaultExcelCompactColumns] = useState(true)
   const [exportDefaultConcurrency, setExportDefaultConcurrency] = useState(2)
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const [savedFormat, savedAvatars, savedDateRange, savedFileNamingMode, savedMedia, savedVoiceAsText, savedExcelCompactColumns, savedConcurrency] = await Promise.all([
+      const [savedFormat, savedAvatars, savedDateRange, savedFileNamingMode, savedMedia, savedVoiceAsText, savedConcurrency] = await Promise.all([
         configService.getExportDefaultFormat(),
         configService.getExportDefaultAvatars(),
         configService.getExportDefaultDateRange(),
         configService.getExportDefaultFileNamingMode(),
         configService.getExportDefaultMedia(),
         configService.getExportDefaultVoiceAsText(),
-        configService.getExportDefaultExcelCompactColumns(),
         configService.getExportDefaultConcurrency()
       ])
 
       if (cancelled) return
 
-      setExportDefaultFormat(savedFormat || 'excel')
+      setExportDefaultFormat('txt')
+      if (savedFormat !== 'txt') {
+        await configService.setExportDefaultFormat('txt')
+        onDefaultsChanged?.({ format: 'txt' })
+      }
       setExportDefaultAvatars(savedAvatars ?? true)
       setExportDefaultDateRange(resolveExportDateRangeConfig(savedDateRange))
       setExportDefaultFileNamingMode(savedFileNamingMode ?? 'classic')
@@ -110,7 +93,6 @@ export function ExportDefaultsSettingsForm({
         files: true
       })
       setExportDefaultVoiceAsText(savedVoiceAsText ?? false)
-      setExportDefaultExcelCompactColumns(savedExcelCompactColumns ?? true)
       setExportDefaultConcurrency(savedConcurrency ?? 2)
     })()
 
@@ -122,9 +104,6 @@ export function ExportDefaultsSettingsForm({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node
-      if (showExportExcelColumnsSelect && exportExcelColumnsDropdownRef.current && !exportExcelColumnsDropdownRef.current.contains(target)) {
-        setShowExportExcelColumnsSelect(false)
-      }
       if (showExportFileNamingModeSelect && exportFileNamingModeDropdownRef.current && !exportFileNamingModeDropdownRef.current.contains(target)) {
         setShowExportFileNamingModeSelect(false)
       }
@@ -132,11 +111,9 @@ export function ExportDefaultsSettingsForm({
 
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [showExportExcelColumnsSelect, showExportFileNamingModeSelect])
+  }, [showExportFileNamingModeSelect])
 
-  const exportExcelColumnsValue = exportDefaultExcelCompactColumns ? 'compact' : 'full'
   const exportDateRangeLabel = useMemo(() => getExportDateRangeLabel(exportDefaultDateRange), [exportDefaultDateRange])
-  const exportExcelColumnsLabel = useMemo(() => getOptionLabel(exportExcelColumnOptions, exportExcelColumnsValue), [exportExcelColumnsValue])
   const exportFileNamingModeLabel = useMemo(() => getOptionLabel(exportFileNamingModeOptions, exportDefaultFileNamingMode), [exportDefaultFileNamingMode])
 
   const notify = (text: string, success = true) => {
@@ -175,26 +152,14 @@ export function ExportDefaultsSettingsForm({
       <div className="form-group format-setting-group">
         <div className="form-copy">
           <label>聊天消息默认导出格式</label>
-          <span className="form-hint">导出页面默认选中的格式</span>
+          <span className="form-hint">已固定为 TXT（UTF-8）</span>
         </div>
         <div className="form-control">
           <div className="format-grid">
-            {exportFormatOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={`format-card ${exportDefaultFormat === option.value ? 'active' : ''}`}
-                onClick={async () => {
-                  setExportDefaultFormat(option.value)
-                  await configService.setExportDefaultFormat(option.value)
-                  onDefaultsChanged?.({ format: option.value })
-                  notify('已更新导出格式默认值', true)
-                }}
-              >
-                <span className="format-label">{option.label}</span>
-                <span className="format-desc">{option.desc}</span>
-              </button>
-            ))}
+            <div className={`format-card ${exportDefaultFormat === 'txt' ? 'active' : ''}`} aria-label="默认导出格式 TXT">
+              <span className="format-label">TXT</span>
+              <span className="format-desc">纯文本，UTF-8 编码</span>
+            </div>
           </div>
         </div>
       </div>
@@ -238,7 +203,6 @@ export function ExportDefaultsSettingsForm({
               type="button"
               className={`settings-time-range-trigger ${isExportDateRangeDialogOpen ? 'open' : ''}`}
               onClick={() => {
-                setShowExportExcelColumnsSelect(false)
                 setShowExportFileNamingModeSelect(false)
                 setIsExportDateRangeDialogOpen(true)
               }}
@@ -275,7 +239,6 @@ export function ExportDefaultsSettingsForm({
               className={`select-trigger ${showExportFileNamingModeSelect ? 'open' : ''}`}
               onClick={() => {
                 setShowExportFileNamingModeSelect(!showExportFileNamingModeSelect)
-                setShowExportExcelColumnsSelect(false)
                 setIsExportDateRangeDialogOpen(false)
               }}
             >
@@ -295,51 +258,6 @@ export function ExportDefaultsSettingsForm({
                       onDefaultsChanged?.({ fileNamingMode: option.value })
                       notify('已更新导出文件命名方式', true)
                       setShowExportFileNamingModeSelect(false)
-                    }}
-                  >
-                    <span className="option-label">{option.label}</span>
-                    <span className="option-desc">{option.desc}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="form-group">
-        <div className="form-copy">
-          <label>Excel 列显示</label>
-          <span className="form-hint">控制 Excel 导出的列字段</span>
-        </div>
-        <div className="form-control">
-          <div className="select-field" ref={exportExcelColumnsDropdownRef}>
-            <button
-              type="button"
-              className={`select-trigger ${showExportExcelColumnsSelect ? 'open' : ''}`}
-              onClick={() => {
-                setShowExportExcelColumnsSelect(!showExportExcelColumnsSelect)
-                setShowExportFileNamingModeSelect(false)
-                setIsExportDateRangeDialogOpen(false)
-              }}
-            >
-              <span className="select-value">{exportExcelColumnsLabel}</span>
-              <ChevronDown size={16} />
-            </button>
-            {showExportExcelColumnsSelect && (
-              <div className="select-dropdown">
-                {exportExcelColumnOptions.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    className={`select-option ${exportExcelColumnsValue === option.value ? 'active' : ''}`}
-                    onClick={async () => {
-                      const compact = option.value === 'compact'
-                      setExportDefaultExcelCompactColumns(compact)
-                      await configService.setExportDefaultExcelCompactColumns(compact)
-                      onDefaultsChanged?.({ excelCompactColumns: compact })
-                      notify(compact ? '已启用精简列' : '已启用完整列', true)
-                      setShowExportExcelColumnsSelect(false)
                     }}
                   >
                     <span className="option-label">{option.label}</span>
