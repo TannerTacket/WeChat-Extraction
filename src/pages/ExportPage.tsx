@@ -6106,6 +6106,14 @@ function ExportPage() {
       useAllTime: effectiveRangeSelection.useAllTime,
       dateRange: cloneExportDateRange(effectiveRangeSelection.dateRange)
     }
+    if (exportDialog.scope === 'single' && effectiveOptionsState.format === 'txt') {
+      effectiveOptionsState.exportMedia = false
+      effectiveOptionsState.exportImages = false
+      effectiveOptionsState.exportVoices = false
+      effectiveOptionsState.exportVideos = false
+      effectiveOptionsState.exportEmojis = false
+      effectiveOptionsState.exportFiles = false
+    }
     setOptions(prev => ({
       ...prev,
       useAllTime: effectiveOptionsState.useAllTime,
@@ -7828,9 +7836,10 @@ function ExportPage() {
   const isSessionScopeDialog = exportDialog.scope === 'single' || exportDialog.scope === 'multi'
   const isContentScopeDialog = exportDialog.scope === 'content'
   const isContentTextDialog = isContentScopeDialog && exportDialog.contentType === 'text'
+  const isSingleSessionTxtDialog = exportDialog.scope === 'single' && options.format === 'txt'
   const useCollapsedSessionFormatSelector = isSessionScopeDialog || isContentTextDialog
   const shouldShowFormatSection = !isContentScopeDialog || isContentTextDialog
-  const shouldShowMediaSection = !isContentScopeDialog
+  const shouldShowMediaSection = !isContentScopeDialog && !isSingleSessionTxtDialog
   const avatarExportStatusLabel = options.exportAvatars ? '已开启聊天消息导出带头像' : '已关闭聊天消息导出带头像'
   const contentTextDialogSummary = '此模式只导出聊天文本，不包含图片语音视频表情包等多媒体文件。'
   const activeDialogFormatLabel = exportDialog.scope === 'sns'
