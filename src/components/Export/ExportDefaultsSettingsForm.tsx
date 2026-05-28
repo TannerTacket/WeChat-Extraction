@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import * as configService from '../../services/config'
 import { ExportDateRangeDialog } from './ExportDateRangeDialog'
 import {
@@ -28,46 +27,24 @@ interface ExportDefaultsSettingsFormProps {
   layout?: 'stacked' | 'split'
 }
 
-const exportFileNamingModeOptions: Array<{ value: configService.ExportFileNamingMode; label: string; desc: string }> = [
-  { value: 'classic', label: '简洁模式', desc: '示例：私聊_张三（兼容旧版）' },
-  { value: 'date-range', label: '时间范围模式', desc: '示例：私聊_张三_20250101-20250331（推荐）' }
-]
-
-const getOptionLabel = (options: ReadonlyArray<{ value: string; label: string }>, value: string) => {
-  return options.find((option) => option.value === value)?.label ?? value
-}
-
 export function ExportDefaultsSettingsForm({
   onNotify,
   onDefaultsChanged,
   layout = 'stacked'
 }: ExportDefaultsSettingsFormProps) {
-  const [showExportFileNamingModeSelect, setShowExportFileNamingModeSelect] = useState(false)
   const [isExportDateRangeDialogOpen, setIsExportDateRangeDialogOpen] = useState(false)
-  const exportFileNamingModeDropdownRef = useRef<HTMLDivElement>(null)
-
   const [exportDefaultFormat, setExportDefaultFormat] = useState('txt')
   const [exportDefaultAvatars, setExportDefaultAvatars] = useState(true)
   const [exportDefaultDateRange, setExportDefaultDateRange] = useState<ExportDateRangeSelection>(() => createDefaultExportDateRangeSelection())
-  const [exportDefaultFileNamingMode, setExportDefaultFileNamingMode] = useState<configService.ExportFileNamingMode>('classic')
-  const [exportDefaultMedia, setExportDefaultMedia] = useState<configService.ExportDefaultMediaConfig>({
-    images: true,
-    videos: true,
-    voices: true,
-    emojis: true,
-    files: true
-  })
   const [exportDefaultVoiceAsText, setExportDefaultVoiceAsText] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const [savedFormat, savedAvatars, savedDateRange, savedFileNamingMode, savedMedia, savedVoiceAsText] = await Promise.all([
+      const [savedFormat, savedAvatars, savedDateRange, savedVoiceAsText] = await Promise.all([
         configService.getExportDefaultFormat(),
         configService.getExportDefaultAvatars(),
         configService.getExportDefaultDateRange(),
-        configService.getExportDefaultFileNamingMode(),
-        configService.getExportDefaultMedia(),
         configService.getExportDefaultVoiceAsText()
       ])
 
@@ -80,36 +57,15 @@ export function ExportDefaultsSettingsForm({
       }
       setExportDefaultAvatars(savedAvatars ?? true)
       setExportDefaultDateRange(resolveExportDateRangeConfig(savedDateRange))
-      setExportDefaultFileNamingMode(savedFileNamingMode ?? 'classic')
-      setExportDefaultMedia(savedMedia ?? {
-        images: true,
-        videos: true,
-        voices: true,
-        emojis: true,
-        files: true
-      })
       setExportDefaultVoiceAsText(savedVoiceAsText ?? false)
     })()
 
     return () => {
       cancelled = true
     }
-  }, [])
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node
-      if (showExportFileNamingModeSelect && exportFileNamingModeDropdownRef.current && !exportFileNamingModeDropdownRef.current.contains(target)) {
-        setShowExportFileNamingModeSelect(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [showExportFileNamingModeSelect])
+  }, [onDefaultsChanged])
 
   const exportDateRangeLabel = useMemo(() => getExportDateRangeLabel(exportDefaultDateRange), [exportDefaultDateRange])
-  const exportFileNamingModeLabel = useMemo(() => getOptionLabel(exportFileNamingModeOptions, exportDefaultFileNamingMode), [exportDefaultFileNamingMode])
 
   const notify = (text: string, success = true) => {
     onNotify?.(text, success)
@@ -135,7 +91,7 @@ export function ExportDefaultsSettingsForm({
       <div className="form-group">
         <div className="form-copy">
           <label>聊天消息导出带头像</label>
-          <span className="form-hint">开启后导出的聊天消息对应的文件中会带头像信息。</span>
+          <span className="form-hint">开启后导出的聊天消息文件会附带头像信息。</span>
         </div>
         <div className="form-control">
           <div className="log-toggle-line">
@@ -163,7 +119,7 @@ export function ExportDefaultsSettingsForm({
       <div className="form-group">
         <div className="form-copy">
           <label>默认导出时间范围</label>
-          <span className="form-hint">控制导出页面的默认时间选择</span>
+          <span className="form-hint">控制导出页面默认时间筛选范围。</span>
         </div>
         <div className="form-control">
           <div className="settings-time-range-field">
@@ -171,7 +127,6 @@ export function ExportDefaultsSettingsForm({
               type="button"
               className={`settings-time-range-trigger ${isExportDateRangeDialogOpen ? 'open' : ''}`}
               onClick={() => {
-                setShowExportFileNamingModeSelect(false)
                 setIsExportDateRangeDialogOpen(true)
               }}
             >
@@ -197,51 +152,8 @@ export function ExportDefaultsSettingsForm({
 
       <div className="form-group">
         <div className="form-copy">
-          <label>导出文件命名方式</label>
-          <span className="form-hint">控制导出文件名是否包含时间范围</span>
-        </div>
-        <div className="form-control">
-          <div className="select-field" ref={exportFileNamingModeDropdownRef}>
-            <button
-              type="button"
-              className={`select-trigger ${showExportFileNamingModeSelect ? 'open' : ''}`}
-              onClick={() => {
-                setShowExportFileNamingModeSelect(!showExportFileNamingModeSelect)
-                setIsExportDateRangeDialogOpen(false)
-              }}
-            >
-              <span className="select-value">{exportFileNamingModeLabel}</span>
-              <ChevronDown size={16} />
-            </button>
-            {showExportFileNamingModeSelect && (
-              <div className="select-dropdown">
-                {exportFileNamingModeOptions.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    className={`select-option ${exportDefaultFileNamingMode === option.value ? 'active' : ''}`}
-                    onClick={async () => {
-                      setExportDefaultFileNamingMode(option.value)
-                      await configService.setExportDefaultFileNamingMode(option.value)
-                      onDefaultsChanged?.({ fileNamingMode: option.value })
-                      notify('已更新导出文件命名方式', true)
-                      setShowExportFileNamingModeSelect(false)
-                    }}
-                  >
-                    <span className="option-label">{option.label}</span>
-                    <span className="option-desc">{option.desc}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="form-group">
-        <div className="form-copy">
           <label>默认语音转文字</label>
-          <span className="form-hint">导出时默认将语音转写为文字</span>
+          <span className="form-hint">导出时默认将语音消息转写为文本。</span>
         </div>
         <div className="form-control">
           <div className="log-toggle-line">
@@ -265,7 +177,6 @@ export function ExportDefaultsSettingsForm({
           </div>
         </div>
       </div>
-
     </div>
   )
 }
