@@ -1,6 +1,6 @@
 ﻿﻿# WeFlow MVP TXT Export Fork
 
-这是一个基于官方 WeFlow 可用源码做 subtractive fork 的 Windows 本地桌面工具。当前目标很窄：读取本机微信单聊聊天记录，并导出为 UTF-8 TXT 文件。
+这是一个基于官方 [WeFlow](https://github.com/hicccc77/WeFlow) 可用源码做 subtractive fork 的 Windows 本地桌面工具。当前目标很窄：读取本机微信单聊聊天记录，并导出为 UTF-8 TXT 文件。
 
 当前版本不是完整 WeFlow 重构，也不追求保留官方 WeFlow 的全部功能。现阶段优先保证官方可用的本地 key 获取、WCDB 初始化、数据库读取和 TXT 导出链路稳定可用。
 
