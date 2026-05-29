@@ -37,17 +37,21 @@ import { bizService } from './services/bizService'
 import { backupService } from './services/backupService'
 import { imageDownloadService } from './services/imageDownloadService'
 
+const AUTO_UPDATE_ENABLED = false
+
 // 配置自动更新
-autoUpdater.autoDownload = false
-autoUpdater.autoInstallOnAppQuit = true
-autoUpdater.disableDifferentialDownload = true  // 禁用差分更新，强制全量下载
+if (AUTO_UPDATE_ENABLED) {
+  autoUpdater.autoDownload = false
+  autoUpdater.autoInstallOnAppQuit = true
+  autoUpdater.disableDifferentialDownload = true  // 禁用差分更新，强制全量下载
+}
 // 更新通道策略：
 // - 稳定版（如 4.3.0）默认走 latest
 // - 预览版（如 0.26.2）默认走 preview（0.年.当年发布序号）
 // - 开发版（如 26.4.5）默认走 dev（年.月.日）
 // - 用户可在设置页切换稳定/预览/开发，切换后即时生效
 // 同时区分 Windows x64 / arm64，避免更新清单互相覆盖。
-const appVersion = app.getVersion()
+const appVersion = AUTO_UPDATE_ENABLED ? app.getVersion() : '0.0.0'
 const inferUpdateTrackFromVersion = (version: string): 'stable' | 'preview' | 'dev' => {
   const normalized = String(version || '').trim().replace(/^v/i, '')
   if (/^0\.\d{2}\.\d+$/i.test(normalized)) return 'preview'
@@ -224,11 +228,9 @@ const applyAutoUpdateChannel = (reason: 'startup' | 'settings' = 'startup') => {
   lastAppliedUpdaterFeedUrl = nextFeedUrl
 }
 
-applyAutoUpdateChannel('startup')
-const AUTO_UPDATE_ENABLED =
-  process.env.AUTO_UPDATE_ENABLED === 'true' ||
-  process.env.AUTO_UPDATE_ENABLED === '1' ||
-  (process.env.AUTO_UPDATE_ENABLED == null && !process.env.VITE_DEV_SERVER_URL)
+if (AUTO_UPDATE_ENABLED) {
+  applyAutoUpdateChannel('startup')
+}
 
 const getLaunchAtStartupUnsupportedReason = (): string | null => {
   if (process.platform !== 'win32' && process.platform !== 'darwin') {
@@ -1770,7 +1772,7 @@ function registerIpcHandlers() {
     } else {
       result = configService?.set(key as any, value)
     }
-    if (key === 'updateChannel') {
+    if (AUTO_UPDATE_ENABLED && key === 'updateChannel') {
       applyAutoUpdateChannel('settings')
     }
     void messagePushService.handleConfigChanged(key)
@@ -4107,7 +4109,9 @@ function checkForUpdatesOnStartup() {
 app.whenReady().then(async () => {
   // 先初始化配置，以便在启动早期判定是否需要静默启动
   configService = new ConfigService()
-  applyAutoUpdateChannel('startup')
+  if (AUTO_UPDATE_ENABLED) {
+    applyAutoUpdateChannel('startup')
+  }
   syncLaunchAtStartupPreference()
   const onboardingDone = configService.get('onboardingDone') === true
   const startInBackground = onboardingDone && isSilentStartupEnabled()
@@ -4338,8 +4342,7 @@ app.whenReady().then(async () => {
     mainWindow?.show()
   }
 
-  // 启动时检测更新（不阻塞启动）
-  checkForUpdatesOnStartup()
+  console.log('[Update] 自动更新启动检查已禁用')
 
   await httpService.autoStart()
 
