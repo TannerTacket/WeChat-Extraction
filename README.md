@@ -3,6 +3,8 @@
 基于 `WeFlow-main` 最小化重建的 Windows 桌面工具，仅保留一个核心能力：
 导出本机微信单聊会话为明文 `txt` 文件（按指定会话导出，不做全量导出）。
 
+**前提说明：**本项目是基于[WeFlow](https://github.com/hicccc77/WeFlow)的基础上进行的修改，仅提取并修改了导出功能。
+
 ## 0. 当前决策快照（已确认）
 
 - 平台范围：`Windows`（MVP 先锁定 Windows）
