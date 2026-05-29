@@ -1550,6 +1550,15 @@ const normalizeMessageCount = (value: unknown): number | undefined => {
   return Math.floor(parsed)
 }
 
+const resolveDisplayMessageCount = (counted: unknown, hinted: unknown): number | undefined => {
+  const countedMessages = normalizeMessageCount(counted)
+  const hintedMessages = normalizeMessageCount(hinted)
+  if (countedMessages === 0 && typeof hintedMessages === 'number' && hintedMessages > 0) {
+    return hintedMessages
+  }
+  return countedMessages ?? hintedMessages
+}
+
 const normalizeTimestampSeconds = (value: unknown): number | undefined => {
   const parsed = Number(value)
   if (!Number.isFinite(parsed) || parsed <= 0) return undefined
@@ -6558,9 +6567,7 @@ function ExportPage() {
     if (activeTab === 'private' || activeTab === 'former_friend') return '联系人'
     return '联系人（头像/名称/微信号）'
   }, [activeTab])
-  const shouldShowSnsColumn = useMemo(() => (
-    activeTab === 'private' || activeTab === 'former_friend'
-  ), [activeTab])
+  const shouldShowSnsColumn = false
   const shouldShowMutualFriendsColumn = shouldShowSnsColumn
 
   const sessionRowByUsername = useMemo(() => {
@@ -6590,10 +6597,10 @@ function ExportPage() {
       contact,
       index,
       count: (() => {
-        const counted = normalizeMessageCount(sessionMessageCounts[contact.username])
-        if (typeof counted === 'number') return counted
-        const hinted = normalizeMessageCount(sessionRowByUsername.get(contact.username)?.messageCountHint)
-        return hinted
+        return resolveDisplayMessageCount(
+          sessionMessageCounts[contact.username],
+          sessionRowByUsername.get(contact.username)?.messageCountHint
+        )
       })()
     }))
 
@@ -8313,9 +8320,10 @@ function ExportPage() {
     const hasRecentExport = canExport && Boolean(recentExportTimestamp)
     const showRecentExport = !isAutomationCreateMode && hasRecentExport
     const recentExportTime = hasRecentExport ? formatRecentExportTime(recentExportTimestamp, nowTick) : ''
-    const countedMessages = normalizeMessageCount(sessionMessageCounts[contact.username])
-    const hintedMessages = normalizeMessageCount(matchedSession?.messageCountHint)
-    const displayedMessageCount = countedMessages ?? hintedMessages
+    const displayedMessageCount = resolveDisplayMessageCount(
+      sessionMessageCounts[contact.username],
+      matchedSession?.messageCountHint
+    )
     const mediaMetric = sessionContentMetrics[contact.username]
     const messageCountState: { state: 'value'; text: string } | { state: 'loading' } | { state: 'na'; text: '--' } =
       !canExport
