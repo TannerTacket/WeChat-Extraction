@@ -4340,12 +4340,19 @@ function ExportPage() {
         return acc
       }, {})
       if (Object.keys(normalized).length === 0) return
+      const nextCounts: Record<string, number> = {}
       for (const [sessionId, count] of Object.entries(normalized)) {
+        const previousCount = normalizeMessageCount(accumulatedCounts[sessionId])
+        if (count === 0 && typeof previousCount === 'number' && previousCount > 0) {
+          continue
+        }
         accumulatedCounts[sessionId] = count
+        nextCounts[sessionId] = count
       }
-      setSessionMessageCounts(prev => ({ ...prev, ...normalized }))
+      if (Object.keys(nextCounts).length === 0) return
+      setSessionMessageCounts(prev => ({ ...prev, ...nextCounts }))
       mergeSessionContentMetrics(
-        Object.entries(normalized).reduce<Record<string, SessionContentMetric>>((acc, [sessionId, count]) => {
+        Object.entries(nextCounts).reduce<Record<string, SessionContentMetric>>((acc, [sessionId, count]) => {
           acc[sessionId] = { totalMessages: count }
           return acc
         }, {})

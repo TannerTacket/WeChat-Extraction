@@ -43,6 +43,9 @@ import LockScreen from './components/LockScreen'
 import { GlobalSessionMonitor } from './components/GlobalSessionMonitor'
 import WindowCloseDialog from './components/WindowCloseDialog'
 
+const SHOW_STARTUP_AGREEMENT = false
+const SHOW_ANALYTICS_CONSENT = false
+
 function RouteStateRedirect({ to }: { to: string }) {
   const location = useLocation()
 
@@ -215,7 +218,7 @@ function App() {
     const checkAgreement = async () => {
       try {
         const agreed = await configService.getAgreementAccepted()
-        if (!agreed) {
+        if (!agreed && SHOW_STARTUP_AGREEMENT) {
           setShowAgreement(true)
         } else {
           // 协议已同意，检查数据收集同意状态
@@ -223,7 +226,7 @@ function App() {
           const denyCount = await configService.getAnalyticsDenyCount()
           setAnalyticsConsent(consent)
           // 如果未设置同意状态且拒绝次数小于2次，显示弹窗
-          if (consent === null && denyCount < 2) {
+          if (SHOW_ANALYTICS_CONSENT && consent === null && denyCount < 2) {
             setShowAnalyticsConsent(true)
           }
         }
@@ -258,7 +261,7 @@ function App() {
     setShowAgreement(false)
     // 协议同意后，检查数据收集同意
     const consent = await configService.getAnalyticsConsent()
-    if (consent === null) {
+    if (SHOW_ANALYTICS_CONSENT && consent === null) {
       setShowAnalyticsConsent(true)
     }
   }
